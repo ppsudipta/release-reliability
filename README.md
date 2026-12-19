@@ -17,6 +17,8 @@ E -->|No| G[Roll back]
 G --> H[Verify recovery]
 ```
 
+[Watch the 18-second rollback walkthrough](https://github.com/ppsudipta/release-reliability/releases/download/v0.1.0/walkthrough.mp4) · [Inspect the measured HTTP results](https://github.com/ppsudipta/release-reliability/releases/download/v0.1.0/result.json)
+
 ## Decision record
 
 **Problem:** A candidate can pass readiness checks while intermittently returning HTTP 503. A rollout should be judged on request outcomes as well as readiness.
