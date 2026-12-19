@@ -4,6 +4,19 @@
 
 An independent, reproducible experiment: readiness probes alone cannot tell us whether a release is serving successful requests. This lab uses a **real HTTP server bound to 127.0.0.1**, scripted synthetic failures and a small request-success gate. It needs only Python 3.10+ and never calls AWS, a hosted API or a model.
 
+## System overview
+
+```mermaid
+flowchart TD
+A[Measure baseline] --> B{Pass?}
+B -->|No| C[Abort]
+B -->|Yes| D[Measure candidate]
+D --> E{Ready and at least 95% successful?}
+E -->|Yes| F[Promote]
+E -->|No| G[Roll back]
+G --> H[Verify recovery]
+```
+
 ## Decision record
 
 **Problem:** A candidate can pass readiness checks while intermittently returning HTTP 503. A rollout should be judged on request outcomes as well as readiness.

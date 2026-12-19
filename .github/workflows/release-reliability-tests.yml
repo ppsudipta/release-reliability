@@ -17,3 +17,40 @@ jobs:
       - run: python -m unittest discover -s tests -v
       - run: python release_lab.py --scenario regression
       - run: python release_lab.py --scenario healthy
+      - name: Render the measured release decision
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y ffmpeg >/dev/null
+          mkdir evidence
+          python release_lab.py --scenario regression > evidence/result.json
+          for phase in baseline candidate recovery; do
+            jq -r --arg p "$phase" '.[$p] | to_entries[] | "\(.key)   \(.value)"' evidence/result.json >/tmp/metrics
+            case "$phase" in
+              baseline) title="01   Establish a healthy baseline";;
+              candidate) title="02   Ready but below 95% success. Roll back.";;
+              recovery) title="03   Measure the stable version again.";;
+            esac
+            ffmpeg -loglevel error -f lavfi -i color=c=0x101a2b:s=1280x720:r=12:d=6 -vf "drawtext=text='RELEASE RELIABILITY    /    SYNTHETIC HTTP TEST':fontcolor=0x63e6be:fontsize=24:x=72:y=68,drawtext=text='$title':expansion=none:fontcolor=white:fontsize=42:x=72:y=145,drawtext=textfile=/tmp/metrics:expansion=none:fontcolor=0xd9e7ff:fontsize=29:line_spacing=13:x=72:y=260" -pix_fmt yuv420p /tmp/$phase.mp4
+            echo "file $phase.mp4" >> /tmp/frames
+          done
+          ffmpeg -loglevel error -f concat -i /tmp/frames -c copy -movflags +faststart evidence/walkthrough.mp4
+      - uses: actions/upload-artifact@v4
+        with:
+          name: evidence
+          path: evidence/
+  publish:
+    needs: loopback-tests
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && startsWith(github.event.head_commit.message, 'Release v0.1.0 ')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: evidence
+          path: evidence
+      - name: Publish verified snapshot
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create v0.1.0 evidence/* --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "v0.1.0 · Verified engineering reference" --notes "Reproducible engineering project. See the README for design trade-offs and scope. Validation run: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
