@@ -1,5 +1,7 @@
 # Release reliability gate — a local SRE lab
 
+[![Release gate CI](https://github.com/ppsudipta/release-reliability/actions/workflows/release-reliability-tests.yml/badge.svg?branch=main)](https://github.com/ppsudipta/release-reliability/actions/workflows/release-reliability-tests.yml)
+
 [![CI](https://github.com/ppsudipta/release-reliability/actions/workflows/release-reliability-tests.yml/badge.svg)](https://github.com/ppsudipta/release-reliability/actions/workflows/release-reliability-tests.yml) · [Portfolio](https://ppsudipta.github.io/)
 
 An independent, reproducible experiment: readiness probes alone cannot tell us whether a release is serving successful requests. This lab uses a **real HTTP server bound to 127.0.0.1**, scripted synthetic failures and a small request-success gate. It needs only Python 3.10+ and never calls AWS, a hosted API or a model.
@@ -17,7 +19,6 @@ E -->|No| G[Roll back]
 G --> H[Verify recovery]
 ```
 
-[Watch the 18-second rollback walkthrough](https://github.com/ppsudipta/release-reliability/releases/download/v0.1.0/walkthrough.mp4) · [Inspect the measured HTTP results](https://github.com/ppsudipta/release-reliability/releases/download/v0.1.0/result.json)
 
 ## Decision record
 
@@ -60,3 +61,8 @@ The healthy scenario produces 20/20 successful candidate requests and promotes. 
 - The 95% threshold is a sample gate, not a production SLO. A passing short window does not imply long-term reliability.
 - Switching the in-process release simulates rollback. Production rollback must account for schema changes, irreversible side effects and compatibility.
 - CI runs the offline unit tests and both scenarios; it never deploys resources.
+
+
+## Recorded loopback exercise
+
+The public portfolio shows the release-gate result without a required download. `record_walkthrough.py` uses the real local service, records the HTTP responses as they arrive, and exports a 1080p video. For a recording run, install Playwright and Chromium (`python -m pip install playwright && python -m playwright install chromium`), install ffmpeg, and run `python record_walkthrough.py`. Regular CI still tests the gate and uploads measured JSON; recording is available via workflow dispatch. This is synthetic local traffic, not production telemetry.
