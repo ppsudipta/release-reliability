@@ -34,7 +34,7 @@ jobs:
             echo "file $phase.mp4" >> /tmp/frames
           done
           ffmpeg -loglevel error -f concat -i /tmp/frames -c copy -movflags +faststart evidence/walkthrough.mp4
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: evidence
           path: evidence/
