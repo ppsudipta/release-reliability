@@ -1,8 +1,6 @@
 # Release reliability gate — a local SRE lab
 
-[![Release gate CI](https://github.com/ppsudipta/release-reliability/actions/workflows/release-reliability-tests.yml/badge.svg?branch=main)](https://github.com/ppsudipta/release-reliability/actions/workflows/release-reliability-tests.yml)
-
-[![CI](https://github.com/ppsudipta/release-reliability/actions/workflows/release-reliability-tests.yml/badge.svg)](https://github.com/ppsudipta/release-reliability/actions/workflows/release-reliability-tests.yml) · [Portfolio](https://ppsudipta.github.io/)
+[![CI](https://github.com/ppsudipta/release-reliability/actions/workflows/release-reliability-tests.yml/badge.svg?branch=main)](https://github.com/ppsudipta/release-reliability/actions/workflows/release-reliability-tests.yml) · [Portfolio](https://ppsudipta.github.io/)
 
 An independent, reproducible experiment: readiness probes alone cannot tell us whether a release is serving successful requests. This lab uses a **real HTTP server bound to 127.0.0.1**, scripted synthetic failures and a small request-success gate. It needs only Python 3.10+ and never calls AWS, a hosted API or a model.
 
@@ -19,6 +17,7 @@ E -->|No| G[Roll back]
 G --> H[Verify recovery]
 ```
 
+[View the release-gate evidence on the portfolio](https://ppsudipta.github.io/#lab-release-reliability) · [Inspect the measured HTTP results](https://github.com/ppsudipta/release-reliability/releases/download/v0.1.0/result.json)
 
 ## Decision record
 
