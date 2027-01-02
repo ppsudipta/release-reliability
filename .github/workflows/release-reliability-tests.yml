@@ -68,7 +68,7 @@ jobs:
       - run: mkdir -p evidence
       - name: Generate a policy and compare two local artifacts
         run: |
-          http-release-gate --version | grep -F '1.1.0'
+          http-release-gate --version | grep -F '1.2.0'
           http-release-gate init --port 18887 --from-openapi examples/openapi.yml --output "$RUNNER_TEMP/generated.yml"
           http-release-gate --validate-config "$RUNNER_TEMP/generated.yml"
           http-release-gate --config "$RUNNER_TEMP/generated.yml" --format json-v1
@@ -301,7 +301,7 @@ jobs:
     if: >-
       github.event_name == 'push' && github.ref == 'refs/heads/main' &&
       github.repository_id == '1503407516' && github.repository_owner_id == '38002776' &&
-      startsWith(github.event.head_commit.message, 'Release v1.1.0 ')
+      startsWith(github.event.head_commit.message, 'Release v1.2.0 ')
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -316,17 +316,20 @@ jobs:
         run: |
           set -euo pipefail
           (cd evidence && sha256sum --check --strict SHA256SUMS)
-          test -f evidence/http_release_gate-1.1.0-py3-none-any.whl
-          test -f evidence/http_release_gate-1.1.0.tar.gz
-          gh release create v1.1.0 evidence/* --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
-            --title "HTTP Release Gate v1.1.0" \
-            --notes "Would a change to the release policy let a previously blocked build pass? Run http-release-gate review demo to see a tighter p95 limit hide the removal of a p99 check. The demo intentionally exits 1 for review.
+          test -f evidence/http_release_gate-1.2.0-py3-none-any.whl
+          test -f evidence/http_release_gate-1.2.0.tar.gz
+          gh release create v1.2.0 evidence/* --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
+            --title "HTTP Release Gate v1.2.0" \
+            --notes "Review a proposed k6 policy against up to 50 recorded runs. Check multiple YAML endpoints for weaker response rules, missing checks, environment differences and guardrail violations. Review reports distinguish recorded results from synthetic examples.
 
-          Compare supported k6 thresholds or a single native YAML endpoint offline. Replay a saved k6 run under both policies or use evaluate for a single pass/block decision with JSON and JUnit. No second load test is needed. Generated examples are separate from recorded measurements.
+          - Verify signed k6 evidence with the GitHub CLI and reproduce a saved review with audit.
+          - Try optional GitHub workflows for per-finding approvals, decision history, team rules and a required status. These examples require setup and do not approve deployments.
+          - Warm up single GET checks, set request deadlines, inspect phase timings and wait for suite readiness. Import a local Postman collection and export suite metrics to Prometheus.
+          - Compare JSON and JUnit suite results offline with reconcile. The Docker publishing workflow also verifies an SPDX inventory against the image.
 
-          Install with pipx install http-release-gate==1.1.0 or download release-check.pyz for Python 3.10+. YAML mode in the standalone archive needs PyYAML.
+          Install with pipx install http-release-gate==1.2.0 or download release-check.pyz for Python 3.10+. The standalone app needs PyYAML for YAML mode. For the Action use ppsudipta/HTTP-Release-Gate@v1.2.0. The Docker image is ppsudipta/http-release-gate:1.2.0.
 
-          [Supported rules and examples]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/blob/v1.1.0/docs/policy-review.md) · [Quick start]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/tree/v1.1.0#github-actions) · [Verification run]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID)"
+          [Changelog]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/blob/v1.2.0/CHANGELOG.md) · [Supported rules and examples]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/blob/v1.2.0/docs/policy-review.md) · [Quick start]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/tree/v1.2.0#github-actions) · [Verification run]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID)"
   publish-packages:
     needs: publish
     runs-on: ubuntu-latest
@@ -339,6 +342,6 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          test "$(gh api "repos/$GITHUB_REPOSITORY/commits/v1.1.0" --jq .sha)" = "$GITHUB_SHA"
-          gh workflow run publish-pypi.yml --repo "$GITHUB_REPOSITORY" --ref main -f version=1.1.0
+          test "$(gh api "repos/$GITHUB_REPOSITORY/commits/v1.2.0" --jq .sha)" = "$GITHUB_SHA"
+          gh workflow run publish-pypi.yml --repo "$GITHUB_REPOSITORY" --ref main -f version=1.2.0
           gh workflow run docker-hub.yml --repo "$GITHUB_REPOSITORY" --ref main -f namespace=ppsudipta

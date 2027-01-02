@@ -4,7 +4,13 @@ Notable changes to HTTP Release Gate.
 
 ## [Unreleased]
 
-- Documentation: align the roadmap and guides around release policy intelligence, clearly mark proposed governance/coverage features as future work and invite permissioned, sanitized community examples. No new runtime feature is introduced by this documentation entry.
+## [1.2.0] - 2027-01-02
+
+Review a proposed policy against past k6 runs, check multiple YAML endpoints and verify signed evidence. Live checks gain warm-up requests, phase timings and per-attempt deadlines. Existing live checks keep their defaults.
+
+- Use `--json-pointer` to check nested values and `--match-header` to compare a response header with a selected JSON string. Pass custom work-request headers from environment variables with `--header-env`.
+- Run `python -m tools.benchmark` from a checkout to measure CLI startup, policy validation and offline review. The source archive includes k6 replay data, verification inputs and report fixtures.
+- Compare native JSON and JUnit suite reports offline with `reconcile`. The [JUnit inventory example](examples/junit-inventory/README.md) shows how two green runs with equal totals can cover different checks.
 - Add opt-in `--warm-up N` for a single GET check: send up to 20 requests after readiness and before the samples. Their outcomes and durations are reported apart and never enter the success rate, p95 or p99. A failed warm-up blocks with `warm_up_failed` and skips the samples.
 - Add opt-in `--deadline-ms` for a single GET route: end each attempt after this many milliseconds in total, however often a slow response sends a few bytes. An expired attempt is `deadline_exceeded`, counts with its full duration and is not retried.
 - Add an optional `readiness` section to YAML policies: wait for the service once, with bounded retries, before the first measured request. If it never succeeds, the suite is blocked and no endpoint is requested. Policies without the section keep their output. See [wait for startup once](docs/usage.md#wait-for-startup-once).

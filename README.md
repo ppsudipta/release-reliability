@@ -2,35 +2,35 @@
 
 **Would this pull request let a previously blocked release pass?** Review release policy changes offline, replay the same k6 results under both rules, and reproduce which old requirement would block an example. HTTP Release Gate is a lightweight release-policy review and CI validation tool. Our longer-term direction is release policy intelligence.
 
-A checkout team tightens p95 from 250 to 200 ms but accidentally removes its p99 limit. In the [20-request checkout example](https://github.com/ppsudipta/HTTP-Release-Gate/blob/main/docs/policy-review.md), all requests succeed. The same run goes from **BLOCK to PASS** because p99 reaches 751 ms. Restore the 400 ms limit and it blocks again.
+A checkout team tightens p95 from 250 to 200 ms but accidentally removes its p99 limit. In the [20-request checkout example](https://github.com/ppsudipta/HTTP-Release-Gate/blob/v1.2.0/docs/policy-review.md), all requests succeed. The same run goes from **BLOCK to PASS** because p99 reaches 751 ms. Restore the 400 ms limit and it blocks again.
 
-![Recorded v1.1.0 checkout fixture summary: 20 successful requests, p99 751.05 ms. Original policy BLOCK, proposed policy PASS after removing the p99 limit, restored limit BLOCK.](docs/policy-review-preview.png)
+![Recorded v1.1.0 checkout fixture summary: 20 successful requests, p99 751.05 ms. Original policy BLOCK, proposed policy PASS after removing the p99 limit, restored limit BLOCK.](https://raw.githubusercontent.com/ppsudipta/HTTP-Release-Gate/v1.2.0/docs/policy-review-preview.png)
 
-This graphic summarizes the [recorded fixture](docs/policy-review.md#replay-the-same-measurements), not a production benchmark. Try the separate synthetic demonstration:
+This graphic summarizes the [recorded fixture](https://github.com/ppsudipta/HTTP-Release-Gate/blob/v1.2.0/docs/policy-review.md#replay-the-same-measurements), not a production benchmark. Try the separate synthetic demonstration:
 
 ```sh
-python -m pip install http-release-gate==1.1.0
+python -m pip install http-release-gate==1.2.0
 http-release-gate review demo
 ```
 
 This offline demo generates examples and intentionally exits **1** for review. Exit 0 means no relaxation was found in a bounded search. It cannot approve a deployment. Exit 2 means invalid or unsupported input.
 
-[Replay recorded k6 data or review YAML](https://github.com/ppsudipta/HTTP-Release-Gate/blob/main/docs/policy-review.md) · [Compare tools](#how-is-it-different-from-k6) · [Road to v2.0](https://github.com/ppsudipta/HTTP-Release-Gate/blob/main/ROADMAP.md)
+[Replay recorded k6 data or review YAML](https://github.com/ppsudipta/HTTP-Release-Gate/blob/v1.2.0/docs/policy-review.md) · [Compare tools](#how-is-it-different-from-k6) · [Road to v2.0](https://github.com/ppsudipta/HTTP-Release-Gate/blob/main/ROADMAP.md)
 
 You can also check a live local API for unexpected responses, errors and slow requests before deployment.
 
 [![Sponsor this project](https://raw.githubusercontent.com/ppsudipta/HTTP-Release-Gate/main/docs/sponsor.svg)](https://github.com/sponsors/ppsudipta)
 
-The documented stable release is [v1.1.0](https://github.com/ppsudipta/HTTP-Release-Gate/releases/tag/v1.1.0). The default branch also contains [unreleased changes](CHANGELOG.md#unreleased); use the documentation at the matching tag for installed releases.
+**[v1.2.0](https://github.com/ppsudipta/HTTP-Release-Gate/releases/tag/v1.2.0)** adds historical k6 replay, multi-endpoint policy review, signed evidence verification and live request warm-up. See the [release notes](https://github.com/ppsudipta/HTTP-Release-Gate/blob/v1.2.0/CHANGELOG.md#120---2027-01-02) and [upgrade instructions](#upgrade-to-v120).
 
-[FAQ and k6 comparison](#faq) · [Support](SUPPORT.md)
+[FAQ and k6 comparison](#faq) · [Support](https://github.com/ppsudipta/HTTP-Release-Gate/blob/v1.2.0/SUPPORT.md)
 
 ## GitHub Actions
 
 Start your API on the same Linux runner with Python 3.10+ and Bash. A port and one route are enough.
 
 ```yaml
-- uses: ppsudipta/HTTP-Release-Gate@v1.1.0
+- uses: ppsudipta/HTTP-Release-Gate@v1.2.0
   with:
     port: '8001'
     route: '/products.json?limit=5'
@@ -38,9 +38,9 @@ Start your API on the same Linux runner with Python 3.10+ and Bash. A port and o
 
 By default, at least 19 of 20 requests must return HTTP 200 with a complete, bounded response. Add `require-key: products` to catch an HTML login page and `max-p95-ms: '250'` to catch a slowdown. A block fails the step. Make deployment depend on success.
 
-Set `enforce: 'false'` to try a policy in warning mode. A failed check reports **WOULD BLOCK** and keeps `decision=block`. Invalid settings still fail the step. For a temporary trial in a job that cannot deploy, see [step-level `continue-on-error`](docs/usage.md#trial-with-github-actions-continue-on-error).
+Set `enforce: 'false'` to try a policy in warning mode. A failed check reports **WOULD BLOCK** and keeps `decision=block`. Invalid settings still fail the step. For a temporary trial in a job that cannot deploy, see [step-level `continue-on-error`](https://github.com/ppsudipta/HTTP-Release-Gate/blob/v1.2.0/docs/usage.md#trial-with-github-actions-continue-on-error).
 
-**[Copy a complete workflow](https://github.com/ppsudipta/HTTP-Release-Gate/blob/main/examples/github-actions.yml)** into `.github/workflows/api-check.yml`. It starts a sample JSON service and checks it. Run it from Actions or open a pull request.
+**[Copy a complete workflow](https://github.com/ppsudipta/HTTP-Release-Gate/blob/v1.2.0/examples/github-actions.yml)** into `.github/workflows/api-check.yml`. It starts a sample JSON service and checks it. Run it from Actions or open a pull request.
 
 ### Historical live-check walkthrough
 
@@ -48,7 +48,7 @@ These original visuals demonstrate a live HTTP latency check, not the newer offl
 
 ![Historical live-check example: both checks returned HTTP 200 on all 20 requests. The first passed at 0.54 ms p95 and the second exceeded the 250 ms limit at 400.64 ms.](https://raw.githubusercontent.com/ppsudipta/HTTP-Release-Gate/main/docs/latency.png)
 
-[View the live-check comparison](https://github.com/ppsudipta/HTTP-Release-Gate/blob/main/docs/latency.png) · [Watch the v0.7.0 CI walkthrough](https://github.com/ppsudipta/HTTP-Release-Gate/releases/download/v0.7.0/latency.gif)
+[View the live-check comparison](https://github.com/ppsudipta/HTTP-Release-Gate/blob/v1.2.0/docs/latency.png) · [Watch the v0.7.0 CI walkthrough](https://github.com/ppsudipta/HTTP-Release-Gate/releases/download/v0.7.0/latency.gif)
 
 ## Try it locally
 
@@ -70,7 +70,7 @@ http-release-gate --port 8001 --route '/products?limit=5' --require-key products
 
 ## Generate a policy
 
-Run `http-release-gate init` for guided setup, or use these commands in a project with an OpenAPI file. With `--from-postman collection.json` they start from a [Postman collection](https://github.com/ppsudipta/HTTP-Release-Gate/blob/main/docs/usage.md#start-from-a-postman-collection) instead.
+Run `http-release-gate init` for guided setup, or use these commands in a project with an OpenAPI file. With `--from-postman collection.json` they start from a [Postman collection](https://github.com/ppsudipta/HTTP-Release-Gate/blob/v1.2.0/docs/usage.md#start-from-a-postman-collection) instead.
 
 ```sh
 http-release-gate init --from-openapi openapi.json --port 8001
@@ -97,25 +97,38 @@ http-release-gate --port 8001 --route /api/products --check-shape shape.json
 
 For a CI job summary, use `--format markdown`. To check status without reading a response body, use `--method HEAD`.
 
-See the [full CLI & YAML reference](https://github.com/ppsudipta/HTTP-Release-Gate/blob/main/docs/usage.md) for `--expect-status`, `--keep-alive`, `--ignore-field`, YAML suites, and HTML/JUnit reports.
+See the [full CLI & YAML reference](https://github.com/ppsudipta/HTTP-Release-Gate/blob/v1.2.0/docs/usage.md) for `--expect-status`, `--keep-alive`, `--ignore-field`, YAML suites, and HTML/JUnit reports.
 
-For a standalone download, get [release-check.pyz](https://github.com/ppsudipta/HTTP-Release-Gate/releases/download/v1.1.0/release-check.pyz) and run `python3 release-check.pyz --demo healthy`. The [GitHub release](https://github.com/ppsudipta/HTTP-Release-Gate/releases/tag/v1.1.0) includes the wheel and checksums.
+For a standalone download, get [release-check.pyz](https://github.com/ppsudipta/HTTP-Release-Gate/releases/download/v1.2.0/release-check.pyz) and run `python3 release-check.pyz --demo healthy`. The [GitHub release](https://github.com/ppsudipta/HTTP-Release-Gate/releases/tag/v1.2.0) includes the wheel and checksums.
+
+## Upgrade to v1.2.0
+
+Use the command for your installation method.
+
+| Installation | Upgrade |
+| --- | --- |
+| pip in a virtual environment | `python -m pip install --upgrade http-release-gate==1.2.0` |
+| pipx | `pipx install --force http-release-gate==1.2.0` |
+| GitHub Actions | Set `uses: ppsudipta/HTTP-Release-Gate@v1.2.0` or pin the reviewed release commit. |
+| Docker | `docker pull ppsudipta/http-release-gate:1.2.0` |
+
+Check the CLI with `http-release-gate --version`. If you copied a policy-review workflow, review the [updated examples](https://github.com/ppsudipta/HTTP-Release-Gate/blob/v1.2.0/examples/README.md) before replacing it. Upgrading the CLI leaves your workflows and repository rules unchanged.
 
 ## Choose your next check
 
-- [Check multiple endpoints with YAML, assert JSON values and export JUnit](https://github.com/ppsudipta/HTTP-Release-Gate/blob/main/docs/usage.md#check-multiple-endpoints) · [Starter config](https://github.com/ppsudipta/HTTP-Release-Gate/blob/main/examples/starter-gate.yml)
-- [Troubleshooting (PATH, pipx, connection errors, protected `/ready`)](https://github.com/ppsudipta/HTTP-Release-Gate/blob/main/docs/troubleshooting.md)
-- [Catch a FastAPI login page that returns HTTP 200](https://github.com/ppsudipta/HTTP-Release-Gate/tree/main/examples/fastapi)
-- [Check a Laravel API](https://github.com/ppsudipta/HTTP-Release-Gate/tree/main/examples/laravel)
-- [Use a private API, verified HTTPS or a JSON POST](https://github.com/ppsudipta/HTTP-Release-Gate/blob/main/docs/usage.md#requests)
-- [Set limits, read exit codes or compare two builds](https://github.com/ppsudipta/HTTP-Release-Gate/blob/main/docs/usage.md)
-- [Calculate a p95 latency budget with synthetic samples](https://github.com/ppsudipta/HTTP-Release-Gate/blob/main/docs/latency-budget.md)
-- [Reproduce a slow HTTP 200 with Node.js](https://github.com/ppsudipta/HTTP-Release-Gate/tree/main/examples/node)
-- [Check a Kubernetes pod or use GitLab and Jenkins](https://github.com/ppsudipta/HTTP-Release-Gate/blob/main/examples/README.md) · [Docker](https://github.com/ppsudipta/HTTP-Release-Gate/blob/main/docs/usage.md#docker) · [Prometheus and Grafana](https://github.com/ppsudipta/HTTP-Release-Gate/blob/main/docs/prometheus.md)
-- [Generate a policy or GitHub Actions workflow](https://github.com/ppsudipta/HTTP-Release-Gate/blob/main/docs/usage.md#generate-a-policy)
-- [Compare saved reports offline](https://github.com/ppsudipta/HTTP-Release-Gate/blob/main/docs/usage.md#compare-saved-reports)
-- [Run the Docker Compose example](https://github.com/ppsudipta/HTTP-Release-Gate/tree/main/examples/compose) · [Docker Hub image](https://hub.docker.com/r/ppsudipta/http-release-gate)
-- [Check concurrent requests, p99 and error budgets](https://github.com/ppsudipta/HTTP-Release-Gate/blob/main/docs/usage.md#bounded-concurrency-and-error-budgets)
+- [Check multiple endpoints with YAML, assert JSON values and export JUnit](https://github.com/ppsudipta/HTTP-Release-Gate/blob/v1.2.0/docs/usage.md#check-multiple-endpoints) · [Starter config](https://github.com/ppsudipta/HTTP-Release-Gate/blob/v1.2.0/examples/starter-gate.yml)
+- [Troubleshooting (PATH, pipx, connection errors, protected `/ready`)](https://github.com/ppsudipta/HTTP-Release-Gate/blob/v1.2.0/docs/troubleshooting.md)
+- [Catch a FastAPI login page that returns HTTP 200](https://github.com/ppsudipta/HTTP-Release-Gate/tree/v1.2.0/examples/fastapi)
+- [Check a Laravel API](https://github.com/ppsudipta/HTTP-Release-Gate/tree/v1.2.0/examples/laravel)
+- [Use a private API, verified HTTPS or a JSON POST](https://github.com/ppsudipta/HTTP-Release-Gate/blob/v1.2.0/docs/usage.md#requests)
+- [Set limits, read exit codes or compare two builds](https://github.com/ppsudipta/HTTP-Release-Gate/blob/v1.2.0/docs/usage.md)
+- [Calculate a p95 latency budget with synthetic samples](https://github.com/ppsudipta/HTTP-Release-Gate/blob/v1.2.0/docs/latency-budget.md)
+- [Reproduce a slow HTTP 200 with Node.js](https://github.com/ppsudipta/HTTP-Release-Gate/tree/v1.2.0/examples/node)
+- [Check a Kubernetes pod or use GitLab and Jenkins](https://github.com/ppsudipta/HTTP-Release-Gate/blob/v1.2.0/examples/README.md) · [Docker](https://github.com/ppsudipta/HTTP-Release-Gate/blob/v1.2.0/docs/usage.md#docker) · [Prometheus and Grafana](https://github.com/ppsudipta/HTTP-Release-Gate/blob/v1.2.0/docs/prometheus.md)
+- [Generate a policy or GitHub Actions workflow](https://github.com/ppsudipta/HTTP-Release-Gate/blob/v1.2.0/docs/usage.md#generate-a-policy)
+- [Compare saved reports offline](https://github.com/ppsudipta/HTTP-Release-Gate/blob/v1.2.0/docs/usage.md#compare-saved-reports)
+- [Run the Docker Compose example](https://github.com/ppsudipta/HTTP-Release-Gate/tree/v1.2.0/examples/compose) · [Docker Hub image](https://hub.docker.com/r/ppsudipta/http-release-gate)
+- [Check concurrent requests, p99 and error budgets](https://github.com/ppsudipta/HTTP-Release-Gate/blob/v1.2.0/docs/usage.md#bounded-concurrency-and-error-budgets)
 
 ## FAQ
 
@@ -125,7 +138,7 @@ It reviews policy changes offline and evaluates saved k6 data. In live mode it s
 
 ### When should I use it?
 
-Run it in CI after starting your application and before deploying it. Use it to catch changes in response data, error rate or latency. Start in [report-only mode](docs/usage.md#report-only-mode) while you tune the limits.
+Run it in CI after starting your application and before deploying it. Use it to catch changes in response data, error rate or latency. Start in [report-only mode](https://github.com/ppsudipta/HTTP-Release-Gate/blob/v1.2.0/docs/usage.md#report-only-mode) while you tune the limits.
 
 ### What are its limits?
 
@@ -144,15 +157,15 @@ Both projects can block CI on latency or error thresholds. Choose the question y
 | Would a change to our rules accept a previously blocked case? | `http-release-gate review` with two policies and optional k6 evidence |
 | Does one policy accept this saved k6 run? | `http-release-gate evaluate` with JSON and optional JUnit output |
 
-Keep your existing k6 test. Review supports a [limited set of thresholds, for all requests or one group, and YAML budgets and response checks](https://github.com/ppsudipta/HTTP-Release-Gate/blob/main/docs/policy-review.md). The new commands run through the CLI. The composite Action runs live checks.
+Keep your existing k6 test. Review supports a [limited set of thresholds, for all requests or one group, and YAML budgets and response checks](https://github.com/ppsudipta/HTTP-Release-Gate/blob/v1.2.0/docs/policy-review.md). The new commands run through the CLI. The composite Action runs live checks.
 
-[Get help or report a problem](SUPPORT.md)
+[Get help or report a problem](https://github.com/ppsudipta/HTTP-Release-Gate/blob/v1.2.0/SUPPORT.md)
 
 ## Project direction
 
-Our [Road to v2.0](ROADMAP.md) focuses on **release policy intelligence**: review the rules as well as the application. Planned work includes historical replay, trusted guardrails, mutation-based coverage, cross-environment comparisons, time-limited exceptions, auditable decisions, signed evidence provenance, structural coverage and deeper response-assertion review. Proposed free, self-hosted governance includes per-finding PR approvals/rejections, reviewer audit trails, an opt-in required merge check and team rules across repositories, without artificial reviewer or repository caps. Platform limits and hosting costs still apply. See the [planned features and issue links](ROADMAP.md#planned-feature-backlog) to contribute. These are proposals, not shipped capabilities or deployment approvals.
+Version 1.2 includes [policy history, coverage, guardrails, exceptions and audit records](https://github.com/ppsudipta/HTTP-Release-Gate/blob/v1.2.0/docs/policy-review.md). Optional [GitHub workflow examples](https://github.com/ppsudipta/HTTP-Release-Gate/blob/v1.2.0/docs/policy-review.md#decide-on-single-findings-in-a-pull-request) let reviewers decide on individual findings, record decisions and configure a required check. These workflows need explicit setup. A policy review alone never authorizes deployment.
 
-We remain focused on efficient, reproducible, bounded checks that complement existing test tools; see [performance engineering](docs/performance.md).
+The [roadmap](https://github.com/ppsudipta/HTTP-Release-Gate/blob/main/ROADMAP.md#governance-and-optional-dashboard-workstreams) tracks stronger verification of reviewer decisions and an optional dashboard. See [performance engineering](https://github.com/ppsudipta/HTTP-Release-Gate/blob/v1.2.0/docs/performance.md) for benchmark methodology.
 
 ## Contribute
 
@@ -162,4 +175,4 @@ Tried it in a local demo or an authorized CI project? [Share a reproducible, san
 
 If HTTP Release Gate helped you catch a regression, you can [star the project](https://github.com/ppsudipta/HTTP-Release-Gate) or [sponsor its maintenance](https://github.com/sponsors/ppsudipta).
 
-[![CI](https://github.com/ppsudipta/HTTP-Release-Gate/actions/workflows/release-reliability-tests.yml/badge.svg?branch=main)](https://github.com/ppsudipta/HTTP-Release-Gate/actions/workflows/release-reliability-tests.yml) · [GitHub Marketplace](https://github.com/marketplace/actions/http-release-gate-by-sudipta) · [MIT license](https://github.com/ppsudipta/HTTP-Release-Gate/blob/main/LICENSE)
+[![CI](https://github.com/ppsudipta/HTTP-Release-Gate/actions/workflows/release-reliability-tests.yml/badge.svg?branch=main)](https://github.com/ppsudipta/HTTP-Release-Gate/actions/workflows/release-reliability-tests.yml) · [GitHub Marketplace](https://github.com/marketplace/actions/http-release-gate-by-sudipta) · [MIT license](https://github.com/ppsudipta/HTTP-Release-Gate/blob/v1.2.0/LICENSE)

@@ -13,7 +13,7 @@ Version information collected: Windows PowerShell 5.1 (Build 26100) and Python 3
 
 ## Download the standalone application
 
-Download [release-check.pyz](https://github.com/ppsudipta/HTTP-Release-Gate/releases/download/v1.1.0/release-check.pyz) and save it in a temporary working directory.
+Download [release-check.pyz](https://github.com/ppsudipta/HTTP-Release-Gate/releases/download/v1.2.0/release-check.pyz) and save it in a temporary working directory.
 
 In PowerShell:
 

@@ -11,13 +11,13 @@ HTTP Release Gate is designed to minimize the cost of obtaining a dependable rel
 | Request execution | Wall time, attempts completed, concurrency bound and measured latency on a controlled loopback fixture. |
 | Report generation | Time and output size for text, versioned JSON and HTML reports from identical measurements. |
 | Resource use | Peak resident memory, Python allocation peaks (label the method separately), CPU time and published artifact sizes. |
-| Planned historical replay and mutation testing | Per-run and aggregate time, peak memory, report size and bounded work; preserve results against a single-run reference. |
+| Historical replay and mutation testing | Per-run and aggregate time, peak memory, report size and bounded work; preserve results against a single-run reference. |
 
 Initial engineering goals are low startup overhead, fast offline validation, bounded concurrency with no unintended requests or retries, and efficient report serialization. A sub-100 ms cold CLI startup and validation of a small policy are aspirational reference-runner targets, not measured results or universal guarantees. Establish a baseline before enforcing numerical speed budgets.
 
 ## Existing evidence-parsing measurement
 
-The merged but unreleased parser optimization ([#136](https://github.com/ppsudipta/HTTP-Release-Gate/issues/136)) reports a synthetic 10,000-sample, 29.6 MiB k6 run taking 0.55 s and 3 MiB of traced Python allocation peak, compared with 0.74 s and 32.8 MiB before the change. This is the contributor's documented benchmark, not a universal or independently reproduced speed guarantee. See the [method and limits](policy-review.md#use-your-own-k6-data) and run `python tools/benchmark_evidence.py` from a source checkout. Startup and policy validation baselines remain tracked in [#135](https://github.com/ppsudipta/HTTP-Release-Gate/issues/135).
+The v1.2.0 parser optimization ([#136](https://github.com/ppsudipta/HTTP-Release-Gate/issues/136)) reports a synthetic 10,000-sample, 29.6 MiB k6 run taking 0.55 s and 3 MiB of traced Python allocation peak, compared with 0.74 s and 32.8 MiB before the change. This is the contributor's documented benchmark, not a universal or independently reproduced speed guarantee. See the [method and limits](policy-review.md#use-your-own-k6-data) and run `python tools/benchmark_evidence.py` from a source checkout. Startup and policy validation baselines remain tracked in [#135](https://github.com/ppsudipta/HTTP-Release-Gate/issues/135).
 
 ## Reproducibility
 
@@ -79,6 +79,6 @@ Use a dedicated, clearly described benchmark environment where feasible. Hosted 
 
 Publish actual measured results with their method and scope. Compare equivalent workloads and disclose important differences; avoid claiming a universal speedup or naming a fastest tool without supporting data.
 
-For planned historical replay ([#157](https://github.com/ppsudipta/HTTP-Release-Gate/issues/157)) and policy mutation testing ([#159](https://github.com/ppsudipta/HTTP-Release-Gate/issues/159)), benchmark total work and enforce aggregate limits; individually valid inputs must not permit unbounded work. These features are not yet shipped.
+For historical replay ([#157](https://github.com/ppsudipta/HTTP-Release-Gate/issues/157)) and policy mutation testing ([#159](https://github.com/ppsudipta/HTTP-Release-Gate/issues/159)), benchmark total work and enforce aggregate limits; individually valid inputs must not permit unbounded work. These features are not yet shipped.
 
 See the [roadmap](../ROADMAP.md) for the broader engineering direction toward v2.0.

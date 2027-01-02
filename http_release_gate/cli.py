@@ -48,7 +48,7 @@ from .shape import (
 )
 from .suite import assertion, integer, parse_policy, parse_readiness, read_yaml, write_junit
 
-VERSION = "1.1.0"
+VERSION = "1.2.0"
 
 MAX_BODY = 65536
 MAX_WORK_BODY = 1024 * 1024

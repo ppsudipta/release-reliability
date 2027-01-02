@@ -20,7 +20,7 @@ jobs:
           echo "API_PID=$!" >> "$GITHUB_ENV"
           curl -fsS --retry 5 --retry-connrefused http://127.0.0.1:8001/products.json
       - name: Check the products route
-        uses: ppsudipta/HTTP-Release-Gate@v1.1.0
+        uses: ppsudipta/HTTP-Release-Gate@v1.2.0
         with:
           port: '8001'
           route: '/products.json?limit=5'

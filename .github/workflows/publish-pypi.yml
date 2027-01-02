@@ -6,7 +6,7 @@ on:
         description: Existing GitHub release version without the v prefix
         required: true
         type: string
-        default: '1.1.0'
+        default: '1.2.0'
 permissions: {}
 concurrency:
   group: publish-pypi
@@ -83,12 +83,12 @@ jobs:
           done
           python -c 'import importlib.metadata as m, os; assert m.version("http-release-gate") == os.environ["VERSION"]'
           http-release-gate --demo healthy --format text
-          if [[ "$VERSION" == '1.1.0' ]]; then
+          if [[ "$VERSION" == '1.1.0' || "$VERSION" == '1.2.0' ]]; then
             status=0
             http-release-gate review demo || status=$?
             test "$status" = 1
           fi
-          if [[ "$VERSION" == '1.0.0' || "$VERSION" == '1.1.0' ]]; then
+          if [[ "$VERSION" == '1.0.0' || "$VERSION" == '1.1.0' || "$VERSION" == '1.2.0' ]]; then
             http-release-gate init --port 8001 --route /products
             http-release-gate --validate-config gate.yml
             http-release-gate --demo login --report-only --format text
