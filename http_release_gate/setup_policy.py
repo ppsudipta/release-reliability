@@ -27,7 +27,7 @@ jobs:
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
         with:
           python-version: '3.12'
-      - run: python -m pip install http-release-gate==1.1.0
+      - run: python -m pip install http-release-gate==1.2.0
       - run: http-release-gate --validate-config gate.yml
       # Add a script that starts your local test API and waits until it is ready.
       - name: Start API
@@ -35,7 +35,7 @@ jobs:
         run: bash .github/scripts/start-api.sh
       - name: Preview release policy
         if: hashFiles('.github/scripts/start-api.sh') != ''
-        uses: ppsudipta/HTTP-Release-Gate@v1.1.0
+        uses: ppsudipta/HTTP-Release-Gate@v1.2.0
         with:
           config: gate.yml
           enforce: 'false'

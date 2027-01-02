@@ -21,7 +21,7 @@ jobs:
           persist-credentials: false
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
-          ref: refs/tags/v1.1.0
+          ref: refs/tags/v1.2.0
           path: release
           persist-credentials: false
       - name: Build the release and verify both outcomes
@@ -30,11 +30,11 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          image=http-release-gate:1.1.0
+          image=http-release-gate:1.2.0
           revision=$(git rev-parse HEAD)
           echo "revision=$revision" >> "$GITHUB_OUTPUT"
           docker build --label "org.opencontainers.image.revision=$revision" -t "$image" .
-          docker run --rm --network none "$image" --version | grep -F 1.1.0
+          docker run --rm --network none "$image" --version | grep -F 1.2.0
           status=0
           docker run --rm --network none "$image" review demo || status=$?
           test "$status" = 1
@@ -101,7 +101,7 @@ jobs:
         run: |
           set -euo pipefail
           [[ "$HUB_USER" =~ ^[a-z0-9][a-z0-9_-]{2,38}$ ]]
-          image="docker://docker.io/$HUB_USER/http-release-gate:1.1.0"
+          image="docker://docker.io/$HUB_USER/http-release-gate:1.2.0"
           test -n "$TOKEN"
           trap 'skopeo logout docker.io' EXIT
           printf '%s' "$TOKEN" | skopeo login -u "$HUB_USER" --password-stdin docker.io

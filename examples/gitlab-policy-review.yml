@@ -11,7 +11,7 @@ policy-review:
   before_script:
     # A failed setup must not end with 1, which stands for a finding here.
     - python3 -m venv /tmp/gate || exit 2
-    - /tmp/gate/bin/pip install --no-input http-release-gate==1.1.0 || exit 2
+    - /tmp/gate/bin/pip install --no-input http-release-gate==1.2.0 || exit 2
     - export PATH="/tmp/gate/bin:$PATH"
   script:
     - |

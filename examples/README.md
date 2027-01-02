@@ -2,9 +2,22 @@
 
 Start with the [offline checkout example](../docs/policy-review.md) for k6 replay and native YAML policy review.
 
-For GitHub Actions, copy [this complete workflow](github-actions.yml). To review a change of the policy itself in a pull request, see [this example](github-policy-review.yml), which expects the proposed v1.2.0 release with `--markdown`; wait until that release is published before copying it. [Another one](github-policy-history.yml) replays a changed k6 policy on recorded runs of earlier releases, and [a third one](github-policy-coverage.yml) compares `gate.yml` with an inventory of expected checks, both with the same release. With [a fourth one](github-policy-approvals.yml), reviewers [approve or reject single findings](../docs/policy-review.md#decide-on-single-findings-in-a-pull-request) of a changed `gate.yml` in comments, and [who decided what](../docs/policy-review.md#keep-a-record-of-the-decisions) is kept as an artifact; it needs that release too. A [variant of it](github-policy-required.yml) sets a commit status, so that a ruleset can [require the decisions before a merge](../docs/policy-review.md#require-the-decisions-before-a-merge). [A fifth one](github-policy-guardrails.yml) holds `gate.yml` to [trusted minimum requirements](../docs/policy-review.md#hold-a-policy-to-trusted-guardrails), and [a sixth one](github-guardrail-exceptions.yml) checks every day whether a [time-limited exception](../docs/policy-review.md#exceptions-for-a-limited-time) to them has ended, both with the same release. [Two more](github-signed-load-test.yml) belong together: the first one runs k6 and signs what it measured, and [the second one](github-signed-policy-review.yml) reviews a changed k6 policy [on that evidence only](../docs/policy-review.md#two-workflows-for-it), with that release too. The fixed v1.1.0 offline GitLab example is described below. To reproduce a latency failure locally, try the [Node.js example](node/README.md).
+The [live GitHub Actions workflow](github-actions.yml) starts a local API and checks it. For a slow HTTP 200 response, try the [Node.js example](node/README.md).
 
-For GitLab and Jenkins, download the [standalone Python app](https://github.com/ppsudipta/HTTP-Release-Gate/releases/tag/v1.1.0) and verify it against SHA256SUMS. Place it at the workspace root. Start your candidate **in the same runner network namespace** and wait for startup before invoking the gate. Adapt the port, safe GET routes and limits to your service. Both examples block promotion on a failed check and retain the HTML and JSON reports.
+### Policy review on GitHub Actions
+
+Choose the v1.2.0 example for the question you want to answer. Review permissions, trusted inputs and repository rules before copying a workflow.
+
+| Question | Example |
+| --- | --- |
+| Which policy changes need review? | [Markdown summary](github-policy-review.yml), [k6 history](github-policy-history.yml) and [expected checks](github-policy-coverage.yml) |
+| Who reviewed each weakened rule? | [Per-finding decisions](github-policy-approvals.yml), [decision history](../docs/policy-review.md#keep-a-record-of-the-decisions) and [optional required status](github-policy-required.yml) |
+| Are minimum requirements still enforced? | [Guardrails](github-policy-guardrails.yml) and [daily exception check](github-guardrail-exceptions.yml) |
+| Which workflow produced the measurements? | [Measure and sign](github-signed-load-test.yml), then [verify and review](github-signed-policy-review.yml) using [trusted inputs](../docs/policy-review.md#two-workflows-for-it). |
+
+### Live checks on other platforms
+
+For GitLab and Jenkins, download the [standalone Python app](https://github.com/ppsudipta/HTTP-Release-Gate/releases/tag/v1.2.0) and verify it against SHA256SUMS. Place it at the workspace root. Start your candidate **in the same runner network namespace** and wait for startup before invoking the gate. Adapt the port, safe GET routes and limits to your service. Both examples block promotion on a failed check and retain the HTML and JSON reports.
 
 - **GitLab** — Merge the [job](gitlab-ci.yml) into a pipeline with a test stage. Supply a project-specific `before_script` that starts your service. A separate service container usually cannot be reached on loopback. The result is also in the **Tests** tab of the pipeline and in the merge request, by the [JUnit report](https://docs.gitlab.com/ci/testing/unit_test_reports/) of the job. The exit code decides whether the job fails, not that report.
 - **Jenkins** — Add the [stage](Jenkinsfile) after startup on the same Unix agent with Python 3.10+. It needs the plugins [Pipeline](https://plugins.jenkins.io/workflow-aggregator/) and [JUnit](https://plugins.jenkins.io/junit/), which adds the result to the **Test Result** of the build. The exit code decides whether the build fails: a blocked check stays a failure, never only unstable.
@@ -12,7 +25,7 @@ For GitLab and Jenkins, download the [standalone Python app](https://github.com/
 
 ## Review a policy change in a GitLab merge request
 
-[This job](gitlab-policy-review.yml) compares `gate.yml` of a merge request with the one of its target branch. It is separate from the live check above: it starts nothing, sends no request and approves no deployment. Merge it into a pipeline with a test stage. It is for a policy with one GET endpoint and response-time and success limits, see [what 1.1.0 can review](https://github.com/ppsudipta/HTTP-Release-Gate/blob/v1.1.0/docs/policy-review.md).
+[This job](gitlab-policy-review.yml) compares `gate.yml` of a merge request with the one of its target branch. It is separate from the live check above: it starts nothing, sends no request and approves no deployment. Merge it into a pipeline with a test stage. See [the supported native policy checks in 1.2.0](https://github.com/ppsudipta/HTTP-Release-Gate/blob/v1.2.0/docs/policy-review.md).
 
 | Exit code | Meaning | In GitLab |
 | --- | --- | --- |

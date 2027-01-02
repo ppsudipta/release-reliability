@@ -1,12 +1,12 @@
 # HTTP Release Gate reference
 
-Use the installed `http-release-gate` command, `python3 release-check.pyz` or `python3 -m http_release_gate` from the repository root. Existing `release-check` commands and the source launcher `python3 release_check.py` still work. Check [SHA256SUMS](https://github.com/ppsudipta/HTTP-Release-Gate/releases/download/v1.1.0/SHA256SUMS) alongside the downloads.
+Use the installed `http-release-gate` command, `python3 release-check.pyz` or `python3 -m http_release_gate` from the repository root. Existing `release-check` commands and the source launcher `python3 release_check.py` still work. Check [SHA256SUMS](https://github.com/ppsudipta/HTTP-Release-Gate/releases/download/v1.2.0/SHA256SUMS) alongside the downloads.
 
-The reference follows the source branch; use the [v1.1.0 reference](https://github.com/ppsudipta/HTTP-Release-Gate/blob/v1.1.0/docs/usage.md) for the tagged package and the [unreleased changelog](../CHANGELOG.md#unreleased) for changes not yet published.
+The reference follows the source branch; use the [v1.2.0 reference](https://github.com/ppsudipta/HTTP-Release-Gate/blob/v1.2.0/docs/usage.md) for the tagged package and the [unreleased changelog](../CHANGELOG.md#unreleased) for changes not yet published.
 
 ## Review policies and evaluate k6 results
 
-Run `http-release-gate review demo` to see a policy change that both tightens and weakens a gate. Exit 1 is expected. Use `evaluate` for an offline release decision on one recorded run. See [supported inputs, controls and exit codes](policy-review.md). Use `review history` to [replay a policy on earlier releases](policy-review.md#replay-a-policy-on-earlier-releases) and `review mutations` to [find limits that your runs do not test](policy-review.md#find-limits-that-your-runs-do-not-test). `review coverage` lists the [expected checks that a policy does not configure](policy-review.md#compare-a-policy-with-an-inventory), and `review environments` shows [where the policies of several environments differ](policy-review.md#compare-the-policies-of-several-environments). `review guardrails` holds a policy to [minimum requirements from a trusted file](policy-review.md#hold-a-policy-to-trusted-guardrails), with [exceptions for a limited time](policy-review.md#exceptions-for-a-limited-time). `audit` [records a saved review with the digests of its files](policy-review.md#keep-a-record-of-a-review). Other governance features are [roadmap proposals](../ROADMAP.md#planned-feature-backlog), not available commands.
+Run `http-release-gate review demo` to see a policy change that both tightens and weakens a gate. Exit 1 is expected. Use `evaluate` for an offline release decision on one recorded run. See [supported inputs, controls and exit codes](policy-review.md). Use `review history` to [replay a policy on earlier releases](policy-review.md#replay-a-policy-on-earlier-releases) and `review mutations` to [find limits that your runs do not test](policy-review.md#find-limits-that-your-runs-do-not-test). `review coverage` lists the [expected checks that a policy does not configure](policy-review.md#compare-a-policy-with-an-inventory), and `review environments` shows [where the policies of several environments differ](policy-review.md#compare-the-policies-of-several-environments). `review guardrails` holds a policy to [minimum requirements from a trusted file](policy-review.md#hold-a-policy-to-trusted-guardrails), with [exceptions for a limited time](policy-review.md#exceptions-for-a-limited-time). `audit` [records a saved review with the digests of its files](policy-review.md#keep-a-record-of-a-review). The [optional review workflows](policy-review.md#decide-on-single-findings-in-a-pull-request) require separate setup. See the [roadmap](../ROADMAP.md#governance-and-optional-dashboard-workstreams) for planned work.
 
 ## Reconcile two reports offline
 
@@ -153,7 +153,7 @@ Use an ASCII path beginning with a single slash. URL-encode spaces and non-ASCII
 Set a CI secret to the complete Authorization header value, including its scheme. For the CLI, supply the variable name using `--auth-env API_AUTH`. For GitHub Actions, use `auth: 'true'`. A missing or empty variable stops the check before any request. Use only trusted code and an isolated test service with a limited test credential. Never send secrets to a contributor's unreviewed build.
 
 ```yaml
-- uses: ppsudipta/HTTP-Release-Gate@v1.1.0
+- uses: ppsudipta/HTTP-Release-Gate@v1.2.0
   env:
     HTTP_RELEASE_GATE_AUTHORIZATION: ${{ secrets.TEST_API_AUTH }}
   with:
@@ -297,7 +297,7 @@ For GitHub Actions, start your test API on the runner first. Use a route where t
 ```yaml
 - name: Preview the product check
   id: products
-  uses: ppsudipta/HTTP-Release-Gate@v1.1.0
+  uses: ppsudipta/HTTP-Release-Gate@v1.2.0
   with:
     port: '8001'
     route: '/products'
@@ -321,7 +321,7 @@ After starting the sample API on the runner, add these steps under `jobs.<job_id
 - name: Trial the products gate
   id: trial
   continue-on-error: true
-  uses: ppsudipta/HTTP-Release-Gate@v1.1.0
+  uses: ppsudipta/HTTP-Release-Gate@v1.2.0
   with:
     port: '8001'
     route: '/products.json'
@@ -421,7 +421,7 @@ Within 1.x, existing documented flags, exit codes, Action inputs and the v1 repo
 
 ## Docker
 
-Use [ppsudipta/http-release-gate:1.1.0](https://hub.docker.com/r/ppsudipta/http-release-gate) or build locally. See the [Compose walkthrough](../examples/compose/README.md) for isolated pass and block checks.
+Use [ppsudipta/http-release-gate:1.2.0](https://hub.docker.com/r/ppsudipta/http-release-gate) or build locally. See the [Compose walkthrough](../examples/compose/README.md) for isolated pass and block checks.
 
 ```sh
 docker build -t http-release-gate:local .
@@ -433,19 +433,19 @@ Use the running application container’s name and internal port. The checker sh
 
 ### Check the image's SBOM
 
-The [publishing workflow](../.github/workflows/docker-hub.yml) lists what the image holds in an SPDX 2.3 JSON file. It keeps the file and the exact image as the artifact `image-sbom` of its run. Image 1.1.0 was first published before this step existed.
+The [publishing workflow](../.github/workflows/docker-hub.yml) lists what the image holds in an SPDX 2.3 JSON file. It keeps the file and the exact image as the artifact `image-sbom` of its run. Use the artifact for the same release as the image you are verifying.
 
 Download the artifact of a run and check both files from a checkout, without a network or credentials:
 
 ```sh
 gh run download RUN_ID --repo ppsudipta/HTTP-Release-Gate --name image-sbom --dir image
-python3 tools/verify_sbom.py image/image.tar image/image.spdx.json --revision "$(git rev-parse 'v1.1.0^{commit}')"
+python3 tools/verify_sbom.py image/image.tar image/image.spdx.json --revision "$(git rev-parse 'v1.2.0^{commit}')"
 ```
 
 It prints the digest of the image. Exit 1 means that the SBOM describes another digest, or that the image is labelled with another commit. Exit 2 means that a file could not be used. The digest covers the image's `org.opencontainers.image.revision` label, so it ties the SBOM to the commit too. Compare it with the digest that the registry serves:
 
 ```sh
-docker buildx imagetools inspect ppsudipta/http-release-gate:1.1.0
+docker buildx imagetools inspect ppsudipta/http-release-gate:1.2.0
 ```
 
 The list comes from [Syft](https://github.com/anchore/syft) 1.58.0. The workflow downloads that release from GitHub and checks it against the SHA-256 from the release's signed checksum file. The SBOM itself is not signed: it is as trustworthy as the run you download it from.
@@ -615,7 +615,7 @@ For a [two-run comparison](../examples/junit-inventory/README.md), replace one p
 
 ```yaml
 - run: python3 -m pip install "PyYAML>=6.0.2,<7"
-- uses: ppsudipta/HTTP-Release-Gate@v1.1.0
+- uses: ppsudipta/HTTP-Release-Gate@v1.2.0
   with:
     config: examples/gate.yml
     junit: gate.xml

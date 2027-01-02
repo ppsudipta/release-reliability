@@ -1,11 +1,11 @@
 # Would the new policy let a blocked build pass?
 
-This guide follows the source branch. For installed v1.1.0, use the [tagged guide](https://github.com/ppsudipta/HTTP-Release-Gate/blob/v1.1.0/docs/policy-review.md); later features on main are listed in the [unreleased changelog](../CHANGELOG.md#unreleased).
+This guide follows the source branch. For installed v1.2.0, use the [tagged guide](https://github.com/ppsudipta/HTTP-Release-Gate/blob/v1.2.0/docs/policy-review.md); later features on main are listed in the [unreleased changelog](../CHANGELOG.md#unreleased).
 
 A checkout team lowers its p95 limit from 250 ms to 200 ms. The same edit drops the p99 limit of 400 ms. Which requests can slip through? Try the built-in example offline with Python 3.10+.
 
 ```sh
-python -m pip install http-release-gate==1.1.0
+python -m pip install http-release-gate==1.2.0
 http-release-gate review demo
 ```
 
@@ -198,7 +198,7 @@ CI repeats this without a network, also with changed files, another signer and a
 #### Two workflows for it
 
 1. [One](../examples/github-signed-load-test.yml) runs k6 on `main` and signs the manifest in a job of its own. Started by hand on another branch, it skips both jobs. Save it as `.github/workflows/load-test.yml`, and replace the sample service and `load-test.js` by yours. If your default branch has another name, change it under `branches`, in the `if` of both jobs and in `producer.yml`.
-2. [The other](../examples/github-signed-policy-review.yml) reviews a change of `policy/k6.json` in a pull request on that evidence. It takes `policy/producer.yml`, `policy/trusted_root.jsonl` and the base policy from the base commit. Set the repository variable `K6_SIGNED_RUN` to the ID of the run to use. It needs the proposed v1.2.0 release.
+2. [The other](../examples/github-signed-policy-review.yml) reviews a change of `policy/k6.json` in a pull request on that evidence. It takes `policy/producer.yml`, `policy/trusted_root.jsonl` and the base policy from the base commit. Set the repository variable `K6_SIGNED_RUN` to the ID of the run to use. It uses v1.2.0.
 
 The signature says nothing about the workflow that checks it. On `pull_request`, GitHub takes that file from the pull request too, so have changes of `.github/workflows` and of the two files in `policy/` approved with [CODEOWNERS](https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-code-owners). The artifacts are open to everyone who can read the repository. The sample test sends no tags to the file, so that it has no URL.
 
@@ -252,7 +252,7 @@ The history lists each release with the [manifest](#tie-the-evidence-to-its-run)
 - **`--format json-v1`** prints a versioned report with a [JSON Schema](policy-history-v1.schema.json) of its own. `--json` is not available in this mode.
 - **Trust:** take the history from a trusted revision, never from the pull request: whoever chooses the runs chooses the result, and whoever can replace the history and the files can make the hashes match. The hashes detect a mix-up, such as two runs in each other's place. They authenticate nothing.
 
-[This example workflow](../examples/github-policy-history.yml) replays a change of `policy/k6.json` in a pull request. It compares the policy of the base with the one that the merge leaves, and takes the history from the base and the evidence from an artifact of a trusted run. It needs the proposed v1.2.0 release too. Raw evidence can contain URLs and tags, and anyone who can read a repository can download its artifacts, so remove the tags first or keep the files in a private place.
+[This example workflow](../examples/github-policy-history.yml) replays a change of `policy/k6.json` in a pull request. It compares the policy of the base with the one that the merge leaves, and takes the history from the base and the evidence from an artifact of a trusted run. It uses v1.2.0. Raw evidence can contain URLs and tags, and anyone who can read a repository can download its artifacts, so remove the tags first or keep the files in a private place.
 
 ## Find limits that your runs do not test
 
@@ -425,7 +425,7 @@ Endpoints that the inventory does not have: 1 without a name.
 - **Exit codes:** 0 when everything is covered, 1 when something is not, 2 for an invalid inventory or policy. An `id` or a requirement that is listed twice is invalid. An inventory has at most 100 endpoints with 20 requirements each and 64 KiB.
 - `--markdown` prints a summary for a job page, and `--format json-v1` a report with a [JSON Schema](policy-coverage-v1.schema.json).
 
-[This example workflow](../examples/github-policy-coverage.yml) checks the `gate.yml` that merging a pull request leaves. The inventory comes from the base. It needs the proposed v1.2.0 release too.
+[This example workflow](../examples/github-policy-coverage.yml) checks the `gate.yml` that merging a pull request leaves. The inventory comes from the base. It uses v1.2.0.
 
 ## Compare the policies of several environments
 
@@ -652,7 +652,7 @@ A guardrail file from the pull request is worth nothing: whoever loosens `gate.y
 - Have changes of `guardrails.yml` and `.github/workflows` approved with [CODEOWNERS](https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-code-owners). A loosened guardrail counts as soon as it is merged.
 - The check is about the default branch at that moment. As a required check, use it with branches that have to be up to date before a merge.
 - On a public repository, GitHub blocks its event until you [allow it](#allow-the-events-of-a-trusted-workflow).
-- It needs the proposed v1.2.0 release, the first one with `review guardrails`: wait for it, or use a trusted source build.
+- The workflow pins v1.2.0, which includes `review guardrails`.
 
 ## Show the result on a CI job page
 
@@ -685,11 +685,11 @@ http-release-gate review k6 "$d/main.json" "$d/pr.json" --count 20 --evidence "$
 - The exit codes are the same. After exit 2 nothing is printed to standard output.
 - The summary holds measurements, limits, the names of response checks, the name of a manifest's check and the `name` of an endpoint, each name in a code span. It never holds a route, a header, a key, a tag or a path.
 
-[This example workflow](../examples/github-policy-review.yml) targets the proposed v1.2.0 release (`--markdown` is unreleased on main; wait for that version to be published or use a trusted source build). It reviews a change of `gate.yml` in a pull request, with read access to the repository only. It compares the policy of the base with the one that the merge leaves, so a limit that the base tightened since is no finding, and reads both files as data. A finding ends with exit 1, so the check is red until a reviewer has looked at it: do not make it a required one if an intentional relaxation may merge. On `pull_request`, GitHub takes the workflow file from the pull request too, so have changes of `.github/workflows` approved with [CODEOWNERS](https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-code-owners).
+[This example workflow](../examples/github-policy-review.yml) uses `--markdown` from v1.2.0. It reviews a change of `gate.yml` in a pull request, with read access to the repository only. It compares the policy of the base with the one that the merge leaves, so a limit that the base tightened since is no finding, and reads both files as data. A finding ends with exit 1, so the check is red until a reviewer has looked at it: do not make it a required one if an intentional relaxation may merge. On `pull_request`, GitHub takes the workflow file from the pull request too, so have changes of `.github/workflows` approved with [CODEOWNERS](https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-code-owners).
 
 ## Decide on single findings in a pull request
 
-An approval of the whole pull request does not say that the reviewer saw the p99 limit go. With [this example workflow](../examples/github-policy-approvals.yml), a reviewer accepts or rejects each [weakened rule](#every-weakened-rule) of `gate.yml` by its ID, in comments on the pull request. It needs the proposed v1.2.0 release, the first one with `tools/policy_approvals.py`: wait for it, or pin a commit of main that you have read.
+An approval of the whole pull request does not say that the reviewer saw the p99 limit go. With [this example workflow](../examples/github-policy-approvals.yml), a reviewer accepts or rejects each [weakened rule](#every-weakened-rule) of `gate.yml` by its ID, in comments on the pull request. The workflow uses `tools/policy_approvals.py` from v1.2.0. Pin a reviewed commit when adopting it.
 
 1. Copy the workflow to `.github/workflows/` on the default branch. GitHub runs it from there, also for pull requests from forks.
 2. List the reviewers in `.github/policy-reviewers.yml` on the default branch, with the numeric ID of each account (`gh api users/LOGIN --jq .id`), since a login can change hands:
@@ -879,9 +879,9 @@ END
 
 For the [guardrail workflow](#where-the-guardrails-come-from), name its file and allow `pull_request_target` alone.
 
-## Planned policy intelligence features (not implemented)
+## Review scope and roadmap
 
-Current review compares supported policies with a bounded search and, optionally, recorded k6 runs. That a [trusted workflow signed](#check-who-signed-the-manifest) the manifest of such a run is a separate check. It does not automate release approval. See the [roadmap](../ROADMAP.md#planned-feature-backlog) or contribute a [sanitized reproducible example or screenshot](https://github.com/ppsudipta/HTTP-Release-Gate/issues/166).
+Current review compares supported policies with a bounded search and, optionally, recorded k6 runs. That a [trusted workflow signed](#check-who-signed-the-manifest) the manifest of such a run is a separate check. It does not automate release approval. See the [roadmap](../ROADMAP.md#governance-and-optional-dashboard-workstreams) or contribute a [sanitized reproducible example or screenshot](https://github.com/ppsudipta/HTTP-Release-Gate/issues/166).
 
 ## Read the result in another tool
 
@@ -947,7 +947,7 @@ Review         REVIEW (k6)
 Recorded runs  1 newly accepted, 0 newly blocked, 0 same decision, 0 invalid
 Made-up cases  1 newly accepted, 1 newly blocked
 Check          checkout-smoke
-Tool           http-release-gate 1.1.0
+Tool           http-release-gate 1.2.0
 Report         policy-review-v1
 
 File      SHA-256
