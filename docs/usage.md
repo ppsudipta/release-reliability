@@ -609,6 +609,8 @@ The socket timeout is 1–60000 milliseconds per blocking operation, including r
 
 If a downstream consumer keys testcases by class and name, use distinct explicit endpoint names. The [local JUnit identity comparison](../examples/junit-identity-check/README.md) demonstrates how a duplicate identity can coexist with a correctly blocked gate, and why a clean report-identity check does not override the gate exit code.
 
+For a [two-run comparison](../examples/junit-inventory/README.md), replace one passing check while keeping the same total, then try a route change under the original name.
+
 ### GitHub Actions with YAML
 
 ```yaml
